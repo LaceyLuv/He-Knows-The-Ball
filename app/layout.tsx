@@ -17,13 +17,13 @@ export async function generateMetadata(): Promise<Metadata> {
     metadataBase,
     title: "HE KNOWS THE BALL | 축구 역사 랜덤 드래프트",
     description:
-      "11번의 선택으로 완성하는 나만의 4-3-3. 축구 역사 속 팀·시즌에서 선수를 드래프트하세요.",
+      "팀과 연도, 선수 카드를 직접 뽑고 11명을 모두 영입한 뒤 포지션을 자유롭게 배치하는 축구 역사 드래프트.",
     applicationName: "HE KNOWS THE BALL",
     openGraph: {
       type: "website",
       locale: "ko_KR",
       title: "HE KNOWS THE BALL",
-      description: "축구 역사 속 선수들로 나만의 4-3-3을 완성하세요.",
+      description: "11명을 먼저 뽑고, 드래그로 나만의 4-3-3을 완성하세요.",
       images: [
         {
           url: new URL("/og.png", metadataBase).toString(),
@@ -36,7 +36,7 @@ export async function generateMetadata(): Promise<Metadata> {
     twitter: {
       card: "summary_large_image",
       title: "HE KNOWS THE BALL",
-      description: "축구 역사 속 선수들로 나만의 4-3-3을 완성하세요.",
+      description: "11명을 먼저 뽑고, 드래그로 나만의 4-3-3을 완성하세요.",
       images: [new URL("/og.png", metadataBase).toString()],
     },
   };

@@ -424,6 +424,48 @@ export function selectDraftPlayer(
   };
 }
 
+export function swapDraftPlayerSlots(
+  state: FreeDraftState,
+  sourceSlotId: string,
+  targetSlotId: string,
+): FreeDraftState {
+  if (!DRAFT_SLOTS.some((slot) => slot.id === sourceSlotId)) {
+    throw new Error(`Unknown source draft slot: ${sourceSlotId}.`);
+  }
+  if (!DRAFT_SLOTS.some((slot) => slot.id === targetSlotId)) {
+    throw new Error(`Unknown target draft slot: ${targetSlotId}.`);
+  }
+
+  const sourcePlayer = state.selectedPlayers.find(
+    (player) => player.slotId === sourceSlotId,
+  );
+  if (!sourcePlayer) {
+    throw new Error(`Source draft slot is unfilled: ${sourceSlotId}.`);
+  }
+
+  const targetPlayer = state.selectedPlayers.find(
+    (player) => player.slotId === targetSlotId,
+  );
+  if (!targetPlayer) {
+    throw new Error(`Target draft slot is unfilled: ${targetSlotId}.`);
+  }
+
+  if (sourceSlotId === targetSlotId) return state;
+
+  return {
+    ...state,
+    selectedPlayers: state.selectedPlayers.map((player) => {
+      if (player.playerId === sourcePlayer.playerId) {
+        return { ...player, slotId: targetSlotId };
+      }
+      if (player.playerId === targetPlayer.playerId) {
+        return { ...player, slotId: sourceSlotId };
+      }
+      return player;
+    }),
+  };
+}
+
 export function canReroll(state: FreeDraftState): boolean {
   return !state.completed && state.currentRound !== null && state.rerollsRemaining > 0;
 }

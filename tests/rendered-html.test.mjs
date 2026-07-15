@@ -33,13 +33,20 @@ test("server-renders the Korean football draft experience", async () => {
   assert.match(html, /<title>HE KNOWS THE BALL \| 축구 역사 랜덤 드래프트<\/title>/i);
   assert.match(html, /11번의 선택/);
   assert.match(html, /나의 4-3-3/);
-  assert.match(html, /role="radiogroup"/);
-  assert.equal(
-    [...html.matchAll(/class="candidate-card/g)].length,
-    4,
-    "the first round must render exactly four candidate cards",
+  assert.match(
+    html,
+    /<button\b[^>]*>[\s\S]{0,300}\bSTART\b[\s\S]{0,300}<\/button>/i,
+    "the idle screen must render a visible Start button",
   );
-  assert.match(html, /리롤은[\s\S]{0,120}2[\s\S]{0,40}회/);
+  assert.match(
+    html,
+    /START[\s\S]{0,240}(?:드래프트|팀|선수)/i,
+    "the idle screen must explain that Start begins the draw",
+  );
+  assert.match(html, /00[\s\S]{0,80}\/\s*(?:<!-- -->)?11/);
+  assert.doesNotMatch(html, /class="team-lockup/);
+  assert.doesNotMatch(html, /class="candidate-card/);
+  assert.doesNotMatch(html, /role="radiogroup"/);
   assert.match(html, /property="og:image" content="http:\/\/localhost:3000\/og.png"/);
   assert.doesNotMatch(html, /codex-preview|Your site is taking shape|react-loading-skeleton/i);
 });

@@ -186,3 +186,22 @@ test("a game is capped at two rerolls and the page uses that rule", () => {
     "the draft UI must display or enforce the shared reroll rule",
   );
 });
+
+test("selected players can swap their assigned formation slots", () => {
+  const declaration = /export\s+function\s+swapDraftPlayerSlots\b/.exec(
+    gameDataSource,
+  );
+  assert.ok(
+    declaration,
+    "swapDraftPlayerSlots must remain an exported, testable state helper",
+  );
+
+  const bodyStart = gameDataSource.indexOf("{", declaration.index);
+  assert.notEqual(bodyStart, -1, "swapDraftPlayerSlots must have a function body");
+  const body = findBalanced(gameDataSource, bodyStart, "{", "}");
+  assert.equal(
+    [...body.matchAll(/\bslotId\s*:/g)].length,
+    2,
+    "a slot swap must rewrite both selected players' slot ids",
+  );
+});
