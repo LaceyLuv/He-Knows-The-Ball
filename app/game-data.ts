@@ -1,91 +1,36 @@
-export type PositionGroup = "GK" | "DEF" | "MID" | "FWD";
-export type ImportanceTier = 1 | 2 | 3 | 4;
-export type PlayerPosition =
-  | "GK"
-  | "LB"
-  | "CB"
-  | "RB"
-  | "DM"
-  | "CM"
-  | "AM"
-  | "LW"
-  | "RW"
-  | "CF"
-  | "ST";
-
-export interface DraftSlot {
-  id: string;
-  label: string;
-  group: PositionGroup;
-  /** Percentage coordinates for a top-down pitch. */
-  x: number;
-  y: number;
-}
-
-export interface TeamSeason {
-  id: string;
-  club: string;
-  shortClub: string;
-  season: string;
-  league: string;
-  colors: readonly [primary: string, secondary: string];
-}
-
-export interface DraftCandidate {
-  playerId: string;
-  playerSeasonId: string;
-  name: string;
-  nationality: string;
-  teamSeasonId: string;
-  positions: readonly [PlayerPosition, ...PlayerPosition[]];
-  /** Internal only: 4 star, 3 starter, 2 rotation, 1 limited. */
-  importance: ImportanceTier;
-}
-
-export type CandidateFour = readonly [
+import type {
+  CandidateFour,
   DraftCandidate,
+  DraftPool,
+  DraftRound,
+  DraftSlot,
+  FreeDraftState,
+  ImportanceTier,
+  PlayerPosition,
+  PositionGroup,
+  SelectedDraftPlayer,
+  TeamSeason,
+} from "./game-types";
+import { ALL_TEAM_SEASONS } from "./season-catalog.ts";
+import { ENGLAND_SPAIN_FEATURED_POOLS } from "./featured-pools/england-spain.ts";
+import { FRANCE_NETHERLANDS_PORTUGAL_FEATURED_POOLS } from "./featured-pools/france-netherlands-portugal.ts";
+import { ITALY_GERMANY_FEATURED_POOLS } from "./featured-pools/italy-germany.ts";
+import { OTHER_EUROPE_FEATURED_POOLS } from "./featured-pools/other-europe.ts";
+
+export type {
+  CandidateFour,
   DraftCandidate,
-  DraftCandidate,
-  DraftCandidate,
-];
-
-export interface DraftPool {
-  id: string;
-  label: string;
-  group: PositionGroup;
-  /** null is reserved for mixed-team goalkeeper rounds. */
-  teamSeasonId: string | null;
-  source: "team-season" | "mixed-goalkeepers";
-  candidates: readonly DraftCandidate[];
-}
-
-export interface DraftRound {
-  roundNumber: number;
-  slot: DraftSlot;
-  poolId: string;
-  poolLabel: string;
-  candidates: CandidateFour;
-}
-
-export interface SelectedDraftPlayer extends DraftCandidate {
-  slotId: string;
-  poolId: string;
-}
-
-export interface FreeDraftState {
-  version: 2;
-  seed: string;
-  slotOrder: readonly string[];
-  slotIndex: number;
-  selectedPlayers: readonly SelectedDraftPlayer[];
-  selectedPlayerIds: readonly string[];
-  usedPoolIds: readonly string[];
-  discardedPoolIds: readonly string[];
-  rerollsUsed: number;
-  rerollsRemaining: number;
-  currentRound: DraftRound | null;
-  completed: boolean;
-}
+  DraftPool,
+  DraftRound,
+  DraftSlot,
+  FreeDraftState,
+  ImportanceTier,
+  PlayerPosition,
+  PositionGroup,
+  SeasonRegion,
+  SelectedDraftPlayer,
+  TeamSeason,
+} from "./game-types";
 
 export const POSITION_GROUP_COUNTS: Readonly<Record<PositionGroup, number>> = {
   GK: 1,
@@ -110,22 +55,7 @@ export const DRAFT_SLOTS: readonly DraftSlot[] = [
   { id: "rw", label: "오른쪽 공격수", group: "FWD", x: 80, y: 18 },
 ] as const;
 
-export const TEAM_SEASONS: readonly TeamSeason[] = [
-  { id: "man-utd-2007-08", club: "맨체스터 유나이티드", shortClub: "맨유", season: "2007-08", league: "프리미어리그", colors: ["#DA291C", "#FBE122"] },
-  { id: "chelsea-2004-05", club: "첼시", shortClub: "첼시", season: "2004-05", league: "프리미어리그", colors: ["#034694", "#FFFFFF"] },
-  { id: "inter-2009-10", club: "인터 밀란", shortClub: "인테르", season: "2009-10", league: "세리에 A", colors: ["#00529F", "#000000"] },
-  { id: "bayern-2012-13", club: "바이에른 뮌헨", shortClub: "바이에른", season: "2012-13", league: "분데스리가", colors: ["#DC052D", "#FFFFFF"] },
-  { id: "atletico-2013-14", club: "아틀레티코 마드리드", shortClub: "아틀레티코", season: "2013-14", league: "라리가", colors: ["#CB3524", "#272E61"] },
-  { id: "juventus-2016-17", club: "유벤투스", shortClub: "유벤투스", season: "2016-17", league: "세리에 A", colors: ["#111111", "#FFFFFF"] },
-  { id: "liverpool-2019-20", club: "리버풀", shortClub: "리버풀", season: "2019-20", league: "프리미어리그", colors: ["#C8102E", "#F6EB61"] },
-  { id: "milan-2002-03", club: "AC 밀란", shortClub: "밀란", season: "2002-03", league: "세리에 A", colors: ["#FB090B", "#111111"] },
-  { id: "real-madrid-2016-17", club: "레알 마드리드", shortClub: "레알", season: "2016-17", league: "라리가", colors: ["#FFFFFF", "#FEBE10"] },
-  { id: "barcelona-2010-11", club: "FC 바르셀로나", shortClub: "바르셀로나", season: "2010-11", league: "라리가", colors: ["#A50044", "#004D98"] },
-  { id: "arsenal-2003-04", club: "아스널", shortClub: "아스널", season: "2003-04", league: "프리미어리그", colors: ["#DB0007", "#FFFFFF"] },
-  { id: "man-city-2022-23", club: "맨체스터 시티", shortClub: "맨시티", season: "2022-23", league: "프리미어리그", colors: ["#6CABDD", "#FFFFFF"] },
-  { id: "ajax-2018-19", club: "아약스", shortClub: "아약스", season: "2018-19", league: "에레디비시", colors: ["#D2122E", "#FFFFFF"] },
-  { id: "napoli-2022-23", club: "나폴리", shortClub: "나폴리", season: "2022-23", league: "세리에 A", colors: ["#12A0D7", "#FFFFFF"] },
-] as const;
+export const TEAM_SEASONS: readonly TeamSeason[] = ALL_TEAM_SEASONS;
 
 const p = (
   playerId: string,
@@ -359,6 +289,10 @@ export const DRAFT_POOLS: readonly DraftPool[] = [
     p("alessio-zerbin", "알레시오 제르빈", "ITA", "napoli-2022-23", ["LW", "RW"], 1),
     p("gianluca-gaetano", "잔루카 가에타노", "ITA", "napoli-2022-23", ["AM", "CM"], 1),
   ]),
+  ...ENGLAND_SPAIN_FEATURED_POOLS,
+  ...FRANCE_NETHERLANDS_PORTUGAL_FEATURED_POOLS,
+  ...ITALY_GERMANY_FEATURED_POOLS,
+  ...OTHER_EUROPE_FEATURED_POOLS,
 ] as const;
 
 export const TEAM_SEASON_BY_ID: Readonly<Record<string, TeamSeason>> =

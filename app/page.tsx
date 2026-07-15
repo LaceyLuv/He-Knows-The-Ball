@@ -28,44 +28,64 @@ import {
 const COUNTRY_FLAG: Record<string, string> = {
   ALG: "🇩🇿",
   ARG: "🇦🇷",
+  AUS: "🇦🇺",
   AUT: "🇦🇹",
   BEL: "🇧🇪",
+  BFA: "🇧🇫",
+  BLR: "🇧🇾",
   BRA: "🇧🇷",
+  CAN: "🇨🇦",
+  CHL: "🇨🇱",
+  CIV: "🇨🇮",
   CMR: "🇨🇲",
   COL: "🇨🇴",
   CRC: "🇨🇷",
   CRO: "🇭🇷",
   CZE: "🇨🇿",
   DEN: "🇩🇰",
+  ECU: "🇪🇨",
   EGY: "🇪🇬",
   ENG: "🏴",
   ESP: "🇪🇸",
   FRA: "🇫🇷",
   GEO: "🇬🇪",
   GER: "🇩🇪",
+  GHA: "🇬🇭",
+  GRE: "🇬🇷",
   HON: "🇭🇳",
+  HUN: "🇭🇺",
   IRL: "🇮🇪",
+  ISL: "🇮🇸",
   ITA: "🇮🇹",
   JPN: "🇯🇵",
   KOR: "🇰🇷",
+  KOS: "🇽🇰",
   MAR: "🇲🇦",
   MEX: "🇲🇽",
   MLI: "🇲🇱",
   MKD: "🇲🇰",
+  MNE: "🇲🇪",
   NED: "🇳🇱",
   NGA: "🇳🇬",
+  NIR: "🇬🇧",
+  NOR: "🇳🇴",
   POL: "🇵🇱",
   POR: "🇵🇹",
   ROU: "🇷🇴",
+  RUS: "🇷🇺",
   SCO: "🏴",
   SEN: "🇸🇳",
+  SRB: "🇷🇸",
   SVN: "🇸🇮",
   SUI: "🇨🇭",
   SWE: "🇸🇪",
+  TUR: "🇹🇷",
   UKR: "🇺🇦",
   URU: "🇺🇾",
   VEN: "🇻🇪",
   WAL: "🏴",
+  YUG: "🌐",
+  ZMB: "🇿🇲",
 };
 
 function makeNewDraft(): FreeDraftState {
@@ -900,7 +920,7 @@ export default function Home() {
                 <button className="start-button" onClick={startNewDraft} type="button">
                   <span>START · 드래프트 시작</span><b aria-hidden="true">→</b>
                 </button>
-                <small>첫 포지션부터 랜덤 · 핵심선수는 희귀 등장 · 2라운드부터 4장 자동 공개</small>
+                <small>59개 클럽 핵심 시즌 · 첫 포지션부터 랜덤 · 핵심선수는 희귀 등장 · 2라운드부터 4장 자동 공개</small>
               </div>
             ) : draft?.completed && flowPhase === "arranging" ? (
               <div className="arrange-panel">
@@ -985,6 +1005,16 @@ export default function Home() {
                     <i className="draw-reel-lines" aria-hidden="true" />
                   </div>
                 </div>
+
+                {currentTeam && (
+                  <p
+                    aria-hidden={!seasonRevealed}
+                    className={`season-achievement ${seasonRevealed ? "is-visible" : ""}`}
+                  >
+                    {currentTeam.core && <span>★ CORE SEASON</span>}
+                    <strong>{currentTeam.achievement}</strong>
+                  </p>
+                )}
 
                 {["team-ready", "season-ready", "players-ready"].includes(flowPhase) && (
                   <button className="draw-action" onClick={handleDrawAction} type="button">
