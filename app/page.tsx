@@ -26,31 +26,46 @@ import {
 } from "./game-data";
 
 const COUNTRY_FLAG: Record<string, string> = {
+  ALG: "🇩🇿",
   ARG: "🇦🇷",
+  AUT: "🇦🇹",
   BEL: "🇧🇪",
   BRA: "🇧🇷",
   CMR: "🇨🇲",
+  COL: "🇨🇴",
   CRC: "🇨🇷",
   CRO: "🇭🇷",
   CZE: "🇨🇿",
+  DEN: "🇩🇰",
   EGY: "🇪🇬",
   ENG: "🏴",
   ESP: "🇪🇸",
   FRA: "🇫🇷",
   GEO: "🇬🇪",
   GER: "🇩🇪",
+  HON: "🇭🇳",
+  IRL: "🇮🇪",
   ITA: "🇮🇹",
+  JPN: "🇯🇵",
+  KOR: "🇰🇷",
+  MAR: "🇲🇦",
   MEX: "🇲🇽",
+  MLI: "🇲🇱",
   MKD: "🇲🇰",
   NED: "🇳🇱",
   NGA: "🇳🇬",
+  POL: "🇵🇱",
   POR: "🇵🇹",
   ROU: "🇷🇴",
   SCO: "🏴",
   SEN: "🇸🇳",
   SVN: "🇸🇮",
+  SUI: "🇨🇭",
   SWE: "🇸🇪",
+  UKR: "🇺🇦",
   URU: "🇺🇾",
+  VEN: "🇻🇪",
+  WAL: "🏴",
 };
 
 function makeNewDraft(): FreeDraftState {
@@ -885,7 +900,7 @@ export default function Home() {
                 <button className="start-button" onClick={startNewDraft} type="button">
                   <span>START · 드래프트 시작</span><b aria-hidden="true">→</b>
                 </button>
-                <small>첫 라운드는 직접 한 장씩 · 2라운드부터 4장 자동 공개</small>
+                <small>첫 포지션부터 랜덤 · 핵심선수는 희귀 등장 · 2라운드부터 4장 자동 공개</small>
               </div>
             ) : draft?.completed && flowPhase === "arranging" ? (
               <div className="arrange-panel">
@@ -1066,7 +1081,7 @@ export default function Home() {
 
                 <div className="rule-note">
                   <span aria-hidden="true">i</span>
-                  <p>리롤은 한 게임에 <strong>{MAX_REROLLS}회</strong>. 포지션은 11명을 모두 뽑은 뒤 자유롭게 교체합니다.</p>
+                  <p>리롤은 한 게임에 <strong>{MAX_REROLLS}회</strong>. 핵심선수는 낮은 확률로 등장하며, 포지션은 11명을 모두 뽑은 뒤 자유롭게 교체합니다.</p>
                 </div>
 
                 {flowPhase === "rerolling" && (

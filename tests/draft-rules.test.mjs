@@ -9,6 +9,7 @@ const [gameDataSource, pageSource] = await Promise.all([
   readFile(gameDataUrl, "utf8"),
   readFile(pageUrl, "utf8"),
 ]);
+const { DRAFT_POOLS } = await import(gameDataUrl);
 
 function findBalanced(source, start, opening, closing) {
   let depth = 0;
@@ -54,58 +55,6 @@ function exportedInitializer(source, exportName, opening, closing) {
   return findBalanced(source, start, opening, closing);
 }
 
-function propertyArrays(source, propertyName) {
-  const arrays = [];
-  const property = new RegExp(`\\b${propertyName}\\s*:`, "g");
-
-  for (const match of source.matchAll(property)) {
-    const start = source.indexOf("[", match.index + match[0].length);
-    assert.notEqual(start, -1, `${propertyName} must be initialized with an array`);
-    arrays.push(findBalanced(source, start, "[", "]"));
-  }
-
-  return arrays;
-}
-
-function countTopLevelArrayItems(arraySource) {
-  const body = arraySource.slice(1, -1).trim();
-  if (!body) return 0;
-
-  let count = 0;
-  let depth = 0;
-  let quote = null;
-  let escaped = false;
-  let itemStart = 0;
-
-  for (let index = 0; index < body.length; index += 1) {
-    const character = body[index];
-    if (quote) {
-      if (escaped) {
-        escaped = false;
-      } else if (character === "\\") {
-        escaped = true;
-      } else if (character === quote) {
-        quote = null;
-      }
-      continue;
-    }
-
-    if (character === '"' || character === "'" || character === "`") {
-      quote = character;
-    } else if ("[{(".includes(character)) {
-      depth += 1;
-    } else if ("]})".includes(character)) {
-      depth -= 1;
-    } else if (character === "," && depth === 0) {
-      if (body.slice(itemStart, index).trim()) count += 1;
-      itemStart = index + 1;
-    }
-  }
-
-  if (body.slice(itemStart).trim()) count += 1;
-  return count;
-}
-
 test("the fixed 4-3-3 draft has eleven slots in a 1/4/3/3 split", () => {
   const slots = exportedInitializer(gameDataSource, "DRAFT_SLOTS", "[", "]");
   const groups = [...slots.matchAll(/\bgroup\s*:\s*["'](GK|DEF|MID|FWD)["']/g)].map(
@@ -132,16 +81,16 @@ test("the fixed 4-3-3 draft has eleven slots in a 1/4/3/3 split", () => {
   }
 });
 
-test("every draft pool presents exactly four candidates", () => {
-  const pools = exportedInitializer(gameDataSource, "DRAFT_POOLS", "[", "]");
-  const candidates = propertyArrays(pools, "candidates");
-
-  assert.ok(candidates.length > 0, "DRAFT_POOLS must contain candidate groups");
-  for (const candidateGroup of candidates) {
-    assert.equal(
-      countTopLevelArrayItems(candidateGroup),
-      4,
-      "each round must offer exactly four player choices",
+test("every draft pool has a varied source roster for weighted four-card draws", () => {
+  assert.ok(DRAFT_POOLS.length > 0, "DRAFT_POOLS must contain candidate groups");
+  for (const pool of DRAFT_POOLS) {
+    assert.ok(
+      pool.candidates.length >= 8,
+      `${pool.id} must provide at least eight source candidates`,
+    );
+    assert.ok(
+      pool.candidates.filter((candidate) => candidate.importance !== 4).length >= 4,
+      `${pool.id} must provide at least four non-core candidates`,
     );
   }
 });
