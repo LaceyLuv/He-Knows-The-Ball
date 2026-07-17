@@ -1,98 +1,79 @@
-# vinext-starter
+# HE KNOWS THE BALL
 
-A clean full-stack starter running on
-[vinext](https://github.com/cloudflare/vinext), with optional Cloudflare D1 and
-Drizzle support.
+역사적인 클럽 시즌에서 선수를 뽑아 나만의 4-3-3을 완성하는 축구 드래프트 게임입니다. 정해진 포지션 순서대로 고르는 게임이 아니라, seed마다 달라지는 11개 슬롯 순서에 맞춰 매 라운드 네 명 중 한 명을 선택합니다.
 
-## Prerequisites
+현재 버전은 계정·투표·레더 없이 끝까지 플레이하고 결과를 PNG로 저장할 수 있는 프런트엔드 베타입니다.
 
-- Node.js `>=22.13.0`
+## 게임 규칙
 
-## Quick Start
+- 4-3-3의 11개 슬롯(GK 1, 수비 4, 미드필더 3, 공격 3)을 모두 채웁니다.
+- 슬롯 등장 순서는 seed로 결정되며 같은 seed는 같은 순서를 만듭니다.
+- 각 라운드에는 해당 포지션 그룹의 클럽 시즌과 선수 카드 네 장이 등장합니다.
+- 같은 드래프트에서 같은 선수를 두 번 선택할 수 없습니다.
+- 후보 전체를 다시 뽑는 리롤은 게임당 두 번 사용할 수 있습니다. 리롤로 버린 클럽은 그 드래프트에서 다시 나오지 않습니다.
+- 11명을 모두 뽑은 뒤 필드 플레이어는 슬롯과 실제 주 포지션에 관계없이 자유롭게 교환할 수 있습니다.
+- 골키퍼는 GK 슬롯에 고정되며 필드 플레이어와 교환할 수 없습니다.
+
+## 등장 확률
+
+클럽 시즌은 세 등급으로 나뉘며 라운드 추첨 가중치는 다음과 같습니다.
+
+| 클럽 시즌 등급 | 추첨 확률 |
+| --- | ---: |
+| Elite | 55% |
+| Major | 30% |
+| Cult | 15% |
+
+선수 카드 네 장에는 핵심 선수(importance 4)가 라운드당 35% 확률로 최대 한 명 포함됩니다. 나머지 후보는 importance 1·2·3에 각각 `3 : 3 : 1` 가중치를 적용합니다. 이 값은 카드 한 장의 최종 확률이 아니라, 해당 라운드의 가능한 후보 풀에서 중복 없이 네 장을 구성할 때 사용하는 가중치입니다.
+
+## 데이터 범위와 검수 상태
+
+- 59개 클럽의 핵심 역사 시즌이 모두 실제 드래프트 풀에 연결되어 있습니다.
+- 전체 카탈로그에는 253개 팀 시즌이 있으며, 현재 선수 데이터는 TypeScript 소스에 포함되어 있습니다.
+- 자동 테스트는 시즌·풀·선수 ID 중복, 끊어진 참조, 후보 수, 중복 선수, seed 결정론, 추첨 분포를 검사합니다.
+- 실제 시즌 소속, 이적 시점, 주 포지션, 국적, importance 평가는 아직 별도의 출처 기반 커뮤니티 검수가 필요합니다.
+
+## 화면
+
+### 데스크톱
+
+![데스크톱 플레이 화면](public/screenshots/desktop.png)
+
+### 모바일
+
+![모바일 플레이 화면](public/screenshots/mobile.png)
+
+## 조작과 접근성
+
+- 마우스·터치: 카드 선택, 리롤, 완성 후 필드 플레이어 드래그 또는 두 번 눌러 교환
+- 키보드: 포커스 이동과 버튼 실행, 자리 교환 선택 취소는 `Escape`
+- 사운드 켜기·끄기
+- 드래프트 진행과 주요 결과를 스크린리더용 라이브 영역으로 안내
+- 완성 스쿼드를 1080×1350 PNG로 저장
+
+## 로컬 실행
+
+Node.js `22.13.0` 이상이 필요합니다.
 
 ```bash
-npm install
+npm ci
 npm run dev
-npm run build
 ```
 
-This starter does not use `wrangler.jsonc`.
+검증 명령은 다음과 같습니다.
 
-## Included Shape
-
-- edit site code under `app/`
-- `.openai/hosting.json` declares optional Sites D1 and R2 bindings
-- `vite.config.ts` simulates declared bindings for local development
-- `db/schema.ts` starts intentionally empty
-- `examples/d1/` contains an optional D1 example surface
-- `drizzle.config.ts` supports local migration generation when needed
-
-## Workspace Auth Headers
-
-OpenAI workspace sites can read the current user's email from
-`oai-authenticated-user-email`.
-
-SIWC-authenticated workspace sites may also receive
-`oai-authenticated-user-full-name` when the user's SIWC profile has a non-empty
-`name` claim. The full-name value is percent-encoded UTF-8 and is accompanied by
-`oai-authenticated-user-full-name-encoding: percent-encoded-utf-8`.
-
-Treat the full name as optional and fall back to email when it is absent:
-
-```tsx
-import { headers } from "next/headers";
-
-export default async function Home() {
-  const requestHeaders = await headers();
-  const email = requestHeaders.get("oai-authenticated-user-email");
-  const encodedFullName = requestHeaders.get("oai-authenticated-user-full-name");
-  const fullName =
-    encodedFullName &&
-    requestHeaders.get("oai-authenticated-user-full-name-encoding") ===
-      "percent-encoded-utf-8"
-      ? decodeURIComponent(encodedFullName)
-      : null;
-
-  const displayName = fullName ?? email;
-  // ...
-}
+```bash
+npm run lint
+npm test
 ```
 
-## Optional Dispatch-Owned ChatGPT Sign-In
+`npm test`는 배포 빌드를 만든 뒤 규칙·데이터·서버 렌더링 테스트를 실행합니다. GitHub Actions도 pull request와 기본 브랜치 push에서 `npm ci`, lint, 전체 테스트를 같은 순서로 실행합니다.
 
-Import the ready-to-use helpers from `app/chatgpt-auth.ts` when the site needs
-optional or required ChatGPT sign-in:
+## 베타 이후 순서
 
-- Use `getChatGPTUser()` for optional signed-in UI.
-- Use `requireChatGPTUser(returnTo)` for server-rendered pages that should send
-  anonymous visitors through Sign in with ChatGPT.
-- Use `chatGPTSignInPath(returnTo)` and `chatGPTSignOutPath(returnTo)` for
-  browser links or actions.
-- Pass a same-origin relative `returnTo` path for the destination after sign-in
-  or sign-out. The helper validates and safely encodes it.
-- Mark protected pages with `export const dynamic = "force-dynamic"` because
-  they depend on per-request identity headers.
+1. 선수 시즌 데이터에 출처와 검수 일자를 붙이는 구조로 이전
+2. 진행 중 게임의 로컬 자동 저장과 seed 공유 URL
+3. 실제 플레이 완주율과 불편 사항 확인
+4. 익명 ID 기반 1:1 투표와 일간 레더
 
-Dispatch owns `/signin-with-chatgpt`, `/signout-with-chatgpt`, `/callback`, the
-OAuth cookies, and identity header injection. Do not implement app routes for
-those reserved paths. Routes that do not import and call the helper remain
-anonymous-compatible.
-
-SIWC establishes identity only; it does not prove workspace membership. Use the
-Sites hosting platform's access policy controls for workspace-wide restrictions,
-or enforce explicit server-side membership or allowlist checks.
-
-Use SIWC for account pages, user-specific dashboards, saved records, and write
-actions tied to the current ChatGPT user. Leave public content anonymous.
-
-## Useful Commands
-
-- `npm run dev`: start local development
-- `npm run build`: verify the vinext build output
-- `npm test`: build the starter and verify its rendered loading skeleton
-- `npm run db:generate`: generate Drizzle migrations after schema changes
-
-## Learn More
-
-- [vinext Documentation](https://github.com/cloudflare/vinext)
-- [Drizzle D1 Guide](https://orm.drizzle.team/docs/get-started/d1-new)
+국가대표 모드, 복수 포메이션, 선수 사진, 능력치 점수, 로그인은 베타 검증 이후로 미룹니다.

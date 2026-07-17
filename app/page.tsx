@@ -17,6 +17,7 @@ import {
   TEAM_SEASON_BY_ID,
   canReroll,
   createFreeDraft,
+  isGoalkeeperSlot,
   rerollDraftRound,
   selectDraftPlayer,
   swapDraftPlayerSlots,
@@ -596,7 +597,7 @@ export default function Home() {
         setFlowPhase("arranging");
         setMobilePitchOpen(true);
         setAnnouncement(
-          `${player.name}까지 11명을 모두 뽑았습니다. 선수 카드를 드래그해 포지션을 바꾸세요.`,
+          `${player.name}까지 11명을 모두 뽑았습니다. 골키퍼를 제외한 선수 카드를 드래그해 포지션을 바꾸세요.`,
         );
       } else {
         void runAutomaticRound(nextDraft);
@@ -646,6 +647,13 @@ export default function Home() {
       setSwapSourceSlotId(null);
       return;
     }
+    if (isGoalkeeperSlot(sourceSlotId) || isGoalkeeperSlot(targetSlotId)) {
+      setSwapSourceSlotId(null);
+      setDraggedSlotId(null);
+      setDragTargetSlotId(null);
+      setAnnouncement("골키퍼는 GK 슬롯에 고정됩니다.");
+      return;
+    }
     const sourcePlayer = selectedBySlot.get(sourceSlotId);
     const targetPlayer = selectedBySlot.get(targetSlotId);
     if (!sourcePlayer || !targetPlayer) return;
@@ -663,6 +671,11 @@ export default function Home() {
 
   const handleSlotClick = (slotId: string) => {
     if (!draft?.completed || !selectedBySlot.has(slotId)) return;
+    if (isGoalkeeperSlot(slotId)) {
+      setSwapSourceSlotId(null);
+      setAnnouncement("골키퍼는 GK 슬롯에 고정됩니다.");
+      return;
+    }
     if (!swapSourceSlotId) {
       setSwapSourceSlotId(slotId);
       setAnnouncement(`${selectedBySlot.get(slotId)?.name}을 이동할 선수로 골랐습니다.`);
@@ -754,8 +767,8 @@ export default function Home() {
             <p className="kicker">HISTORIC XI · DRAW FIRST, ARRANGE LATER</p>
             <h1 id="page-title">11번의 선택.<span> 단 하나의 베스트 XI.</span></h1>
             <p>
-              팀과 연도, 선수 카드를 직접 뽑으세요. 11명을 모두 영입한 뒤 드래그로
-              포지션을 자유롭게 완성할 수 있습니다.
+              팀과 연도, 선수 카드를 직접 뽑으세요. 11명을 모두 영입한 뒤 골키퍼를 제외한
+              필드 플레이어의 포지션을 자유롭게 완성할 수 있습니다.
             </p>
           </div>
           <div className="progress-card" aria-label={`드래프트 진행 ${pickedCount} / 11`}>
@@ -822,7 +835,7 @@ export default function Home() {
                 {DRAFT_SLOTS.map((slot, index) => {
                   const player = selectedBySlot.get(slot.id);
                   const team = player ? TEAM_SEASON_BY_ID[player.teamSeasonId] : null;
-                  const canSwap = Boolean(draft?.completed && player);
+                  const canSwap = Boolean(draft?.completed && player && slot.group !== "GK");
                   const style = {
                     left: `${slot.x}%`,
                     top: `${slot.y}%`,
@@ -899,7 +912,7 @@ export default function Home() {
             </div>
 
             {draft?.completed && (
-              <p className="swap-hint">마우스로 끌어 놓거나, 선수 두 명을 차례로 눌러 자리를 바꾸세요.</p>
+              <p className="swap-hint">필드 플레이어는 자유롭게 바꿀 수 있으며, 골키퍼는 GK 슬롯에 고정됩니다.</p>
             )}
 
             <ol className="sr-only" aria-label="선택한 선수 목록">
@@ -1041,7 +1054,7 @@ export default function Home() {
                   <>
                     <p className="round-instruction">
                       {flowPhase === "choosing"
-                        ? "한 명을 선택해 확정하세요. 11명을 모두 뽑은 뒤 포지션을 바꿀 수 있습니다."
+                        ? "한 명을 선택해 확정하세요. 11명을 모두 뽑은 뒤 필드 플레이어의 포지션을 바꿀 수 있습니다."
                         : "카드가 1번부터 4번까지 순서대로 공개됩니다."}
                     </p>
                     <div
@@ -1111,7 +1124,7 @@ export default function Home() {
 
                 <div className="rule-note">
                   <span aria-hidden="true">i</span>
-                  <p>리롤은 한 게임에 <strong>{MAX_REROLLS}회</strong>. 핵심선수는 낮은 확률로 등장하며, 포지션은 11명을 모두 뽑은 뒤 자유롭게 교체합니다.</p>
+                  <p>리롤은 한 게임에 <strong>{MAX_REROLLS}회</strong>. 핵심선수는 낮은 확률로 등장하며, 11명을 모두 뽑은 뒤 필드 플레이어만 자유롭게 교체합니다.</p>
                 </div>
 
                 {flowPhase === "rerolling" && (

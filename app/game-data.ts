@@ -357,6 +357,10 @@ export function isDuplicatePlayer(
   return selectedPlayerIds.includes(playerId);
 }
 
+export function isGoalkeeperSlot(slotId: string): boolean {
+  return DRAFT_SLOTS.some((slot) => slot.id === slotId && slot.group === "GK");
+}
+
 export const CORE_CANDIDATE_CHANCE = 0.35;
 
 export const DRAW_TIER_WEIGHTS: Readonly<Record<DrawTier, number>> = {
@@ -682,6 +686,7 @@ export function swapDraftPlayerSlots(
   }
 
   if (sourceSlotId === targetSlotId) return state;
+  if (isGoalkeeperSlot(sourceSlotId) || isGoalkeeperSlot(targetSlotId)) return state;
 
   return {
     ...state,

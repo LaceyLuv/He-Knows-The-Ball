@@ -153,4 +153,7 @@ test("selected players can swap their assigned formation slots", () => {
     2,
     "a slot swap must rewrite both selected players' slot ids",
   );
+  assert.match(body, /isGoalkeeperSlot\s*\(/, "the state helper must enforce the GK lock");
+  assert.match(pageSource, /slot\.group\s*!==\s*["']GK["']/, "the UI must not enable GK dragging");
+  assert.match(pageSource, /골키퍼는 GK 슬롯에 고정됩니다/);
 });

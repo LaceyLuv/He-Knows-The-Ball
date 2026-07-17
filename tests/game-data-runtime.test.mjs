@@ -9,6 +9,7 @@ import {
   drawWeightedCandidates,
   rerollDraftRound,
   selectDraftPlayer,
+  swapDraftPlayerSlots,
 } from "../app/game-data.ts";
 
 function candidate(playerId, importance) {
@@ -150,4 +151,34 @@ test("randomized drafts still complete all eleven slots after using both rerolls
       expectedSlotIds,
     );
   }
+});
+
+test("completed squads freely swap outfield slots while the goalkeeper stays fixed", () => {
+  let draft = createFreeDraft("swap-position-rule");
+  while (!draft.completed) {
+    draft = selectDraftPlayer(draft, draft.currentRound.candidates[0].playerId);
+  }
+
+  const goalkeeperBefore = draft.selectedPlayers.find((player) => player.slotId === "gk");
+  const leftBackBefore = draft.selectedPlayers.find((player) => player.slotId === "lb");
+  const strikerBefore = draft.selectedPlayers.find((player) => player.slotId === "st");
+
+  assert.ok(goalkeeperBefore);
+  assert.ok(leftBackBefore);
+  assert.ok(strikerBefore);
+  assert.strictEqual(swapDraftPlayerSlots(draft, "gk", "lb"), draft);
+
+  const swapped = swapDraftPlayerSlots(draft, "lb", "st");
+  assert.equal(
+    swapped.selectedPlayers.find((player) => player.playerId === goalkeeperBefore.playerId)?.slotId,
+    "gk",
+  );
+  assert.equal(
+    swapped.selectedPlayers.find((player) => player.playerId === leftBackBefore.playerId)?.slotId,
+    "st",
+  );
+  assert.equal(
+    swapped.selectedPlayers.find((player) => player.playerId === strikerBefore.playerId)?.slotId,
+    "lb",
+  );
 });
