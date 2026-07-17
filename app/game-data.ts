@@ -4,6 +4,7 @@ import type {
   DraftPool,
   DraftRound,
   DraftSlot,
+  DrawTier,
   FreeDraftState,
   ImportanceTier,
   PlayerPosition,
@@ -16,6 +17,9 @@ import { ENGLAND_SPAIN_FEATURED_POOLS } from "./featured-pools/england-spain.ts"
 import { FRANCE_NETHERLANDS_PORTUGAL_FEATURED_POOLS } from "./featured-pools/france-netherlands-portugal.ts";
 import { ITALY_GERMANY_FEATURED_POOLS } from "./featured-pools/italy-germany.ts";
 import { OTHER_EUROPE_FEATURED_POOLS } from "./featured-pools/other-europe.ts";
+import { REQUESTED_ENGLAND_SEASON_POOLS } from "./featured-pools/requested-seasons-england.ts";
+import { REQUESTED_SPAIN_SEASON_POOLS } from "./featured-pools/requested-seasons-spain.ts";
+import { REQUESTED_CONTINENT_SEASON_POOLS } from "./featured-pools/requested-seasons-continent.ts";
 
 export type {
   CandidateFour,
@@ -23,6 +27,7 @@ export type {
   DraftPool,
   DraftRound,
   DraftSlot,
+  DrawTier,
   FreeDraftState,
   ImportanceTier,
   PlayerPosition,
@@ -293,6 +298,9 @@ export const DRAFT_POOLS: readonly DraftPool[] = [
   ...FRANCE_NETHERLANDS_PORTUGAL_FEATURED_POOLS,
   ...ITALY_GERMANY_FEATURED_POOLS,
   ...OTHER_EUROPE_FEATURED_POOLS,
+  ...REQUESTED_ENGLAND_SEASON_POOLS,
+  ...REQUESTED_SPAIN_SEASON_POOLS,
+  ...REQUESTED_CONTINENT_SEASON_POOLS,
 ] as const;
 
 export const TEAM_SEASON_BY_ID: Readonly<Record<string, TeamSeason>> =
@@ -350,6 +358,12 @@ export function isDuplicatePlayer(
 }
 
 export const CORE_CANDIDATE_CHANCE = 0.35;
+
+export const DRAW_TIER_WEIGHTS: Readonly<Record<DrawTier, number>> = {
+  elite: 0.55,
+  major: 0.30,
+  cult: 0.15,
+};
 
 export const SUPPORTING_CANDIDATE_WEIGHTS: Readonly<
   Record<1 | 2 | 3, number>
@@ -441,6 +455,92 @@ export function drawWeightedCandidates(
   );
 }
 
+function draftPoolTeamSeason(pool: DraftPool): TeamSeason | null {
+  return pool.teamSeasonId ? TEAM_SEASON_BY_ID[pool.teamSeasonId] ?? null : null;
+}
+
+function pickSeeded<T>(items: readonly T[], random: () => number): T {
+  if (items.length === 0) throw new Error("Cannot draw from an empty collection.");
+  return items[Math.floor(random() * items.length)];
+}
+
+function pickDrawTier(
+  tiers: readonly DrawTier[],
+  random: () => number,
+): DrawTier {
+  const totalWeight = tiers.reduce((sum, tier) => sum + DRAW_TIER_WEIGHTS[tier], 0);
+  let threshold = random() * totalWeight;
+  for (const tier of tiers) {
+    threshold -= DRAW_TIER_WEIGHTS[tier];
+    if (threshold < 0) return tier;
+  }
+  return tiers[tiers.length - 1];
+}
+
+/**
+ * Draw hierarchy: position -> fixed tier share -> club -> season -> pool.
+ * Pool count can therefore never increase a club's or tier's probability.
+ */
+export function drawClubWeightedPool(
+  group: PositionGroup,
+  selectedPlayerIds: readonly string[],
+  unavailablePoolIds: readonly string[],
+  usedClubIds: readonly string[],
+  seed: string | number,
+): DraftPool {
+  const unavailablePools = new Set(unavailablePoolIds);
+  const usedClubs = new Set(usedClubIds);
+  const eligiblePools = DRAFT_POOLS.filter(
+    (pool) =>
+      pool.group === group &&
+      !unavailablePools.has(pool.id) &&
+      eligibleUniqueCandidates(pool.candidates, selectedPlayerIds).filter(
+        (candidate) => candidate.importance !== 4,
+      ).length >= 4,
+  );
+  const eligibleTeamPools = eligiblePools.filter((pool) => {
+    const teamSeason = draftPoolTeamSeason(pool);
+    return teamSeason !== null && !usedClubs.has(teamSeason.clubId);
+  });
+
+  // Goalkeeper rounds currently use explicitly mixed-team pools. They remain a
+  // deterministic fallback until club-season goalkeeper rosters are available.
+  if (eligibleTeamPools.length === 0) {
+    const mixedPools = eligiblePools.filter((pool) => pool.source === "mixed-goalkeepers");
+    if (mixedPools.length === 0) {
+      throw new Error(`No eligible ${group} candidate pool remains.`);
+    }
+    return pickSeeded(
+      [...mixedPools].sort((left, right) => left.id.localeCompare(right.id)),
+      createSeededRandom(`${seed}|mixed-pool`),
+    );
+  }
+
+  const poolsByTier = Map.groupBy(
+    eligibleTeamPools,
+    (pool) => draftPoolTeamSeason(pool)!.drawTier,
+  );
+  const availableTiers = (["elite", "major", "cult"] as const).filter(
+    (tier) => (poolsByTier.get(tier)?.length ?? 0) > 0,
+  );
+  const random = createSeededRandom(`${seed}|club-weighted-pool`);
+  const selectedTier = pickDrawTier(availableTiers, random);
+  const poolsByClub = Map.groupBy(
+    poolsByTier.get(selectedTier)!,
+    (pool) => draftPoolTeamSeason(pool)!.clubId,
+  );
+  const selectedClubId = pickSeeded([...poolsByClub.keys()].sort(), random);
+  const poolsBySeason = Map.groupBy(
+    poolsByClub.get(selectedClubId)!,
+    (pool) => pool.teamSeasonId!,
+  );
+  const selectedSeasonId = pickSeeded([...poolsBySeason.keys()].sort(), random);
+  return pickSeeded(
+    [...poolsBySeason.get(selectedSeasonId)!].sort((left, right) => left.id.localeCompare(right.id)),
+    random,
+  );
+}
+
 function makeRound(state: Omit<FreeDraftState, "currentRound">): DraftRound {
   const slotId = state.slotOrder[state.slotIndex];
   if (!slotId) throw new Error("The draft is already complete.");
@@ -448,27 +548,23 @@ function makeRound(state: Omit<FreeDraftState, "currentRound">): DraftRound {
   if (!slot) throw new Error(`Draft slot order contains an unknown slot: ${slotId}.`);
 
   const unavailablePools = new Set([...state.usedPoolIds, ...state.discardedPoolIds]);
-  const eligiblePools = DRAFT_POOLS.filter(
-    (pool) =>
-      pool.group === slot.group &&
-      !unavailablePools.has(pool.id) &&
-      eligibleUniqueCandidates(pool.candidates, state.selectedPlayerIds).filter(
-        (candidate) => candidate.importance !== 4,
-      ).length >= 4,
-  );
-  if (eligiblePools.length === 0) {
-    throw new Error(`No eligible ${slot.group} candidate pool remains.`);
-  }
-
   const stateKey = [
     state.seed,
     slot.id,
     state.rerollsUsed,
     state.slotOrder.join(","),
     state.selectedPlayerIds.join(","),
+    [...state.usedClubIds].sort().join(","),
     [...unavailablePools].sort().join(","),
   ].join("|");
-  const selectedPool = seededShuffle(eligiblePools, `${stateKey}|pool`)[0];
+  const selectedPool = drawClubWeightedPool(
+    slot.group,
+    state.selectedPlayerIds,
+    [...unavailablePools],
+    state.usedClubIds,
+    `${stateKey}|pool`,
+  );
+  const selectedTeamSeason = draftPoolTeamSeason(selectedPool);
   const candidates = drawWeightedCandidates(
     selectedPool.candidates,
     state.selectedPlayerIds,
@@ -478,10 +574,27 @@ function makeRound(state: Omit<FreeDraftState, "currentRound">): DraftRound {
   return {
     roundNumber: state.slotIndex + 1,
     slot,
+    clubId: selectedTeamSeason?.clubId ?? null,
+    drawTier: selectedTeamSeason?.drawTier ?? null,
+    teamSeasonId: selectedPool.teamSeasonId,
     poolId: selectedPool.id,
     poolLabel: selectedPool.label,
     candidates,
   };
+}
+
+function clubIdsShownInRound(round: DraftRound): string[] {
+  if (round.clubId) return [round.clubId];
+  return [...new Set(
+    round.candidates.flatMap((candidate) => {
+      const teamSeason = TEAM_SEASON_BY_ID[candidate.teamSeasonId];
+      return teamSeason ? [teamSeason.clubId] : [];
+    }),
+  )];
+}
+
+function appendUnique(values: readonly string[], additions: readonly string[]): string[] {
+  return [...new Set([...values, ...additions])];
 }
 
 export function createFreeDraft(seed: string | number): FreeDraftState {
@@ -489,12 +602,13 @@ export function createFreeDraft(seed: string | number): FreeDraftState {
   if (!normalizedSeed) throw new Error("A non-empty draft seed is required.");
 
   const base: Omit<FreeDraftState, "currentRound"> = {
-    version: 2,
+    version: 3,
     seed: normalizedSeed,
     slotOrder: createDraftSlotOrder(normalizedSeed),
     slotIndex: 0,
     selectedPlayers: [],
     selectedPlayerIds: [],
+    usedClubIds: [],
     usedPoolIds: [],
     discardedPoolIds: [],
     rerollsUsed: 0,
@@ -528,6 +642,10 @@ export function selectDraftPlayer(
     slotIndex: nextSlotIndex,
     selectedPlayers: [...state.selectedPlayers, selectedPlayer],
     selectedPlayerIds: [...state.selectedPlayerIds, candidate.playerId],
+    usedClubIds: appendUnique(
+      state.usedClubIds,
+      clubIdsShownInRound(state.currentRound),
+    ),
     usedPoolIds: [...state.usedPoolIds, state.currentRound.poolId],
     completed,
   };
@@ -590,6 +708,10 @@ export function rerollDraftRound(state: FreeDraftState): FreeDraftState {
 
   const nextBase: Omit<FreeDraftState, "currentRound"> = {
     ...state,
+    usedClubIds: appendUnique(
+      state.usedClubIds,
+      clubIdsShownInRound(state.currentRound),
+    ),
     discardedPoolIds: [...state.discardedPoolIds, state.currentRound.poolId],
     rerollsUsed: state.rerollsUsed + 1,
     rerollsRemaining: state.rerollsRemaining - 1,

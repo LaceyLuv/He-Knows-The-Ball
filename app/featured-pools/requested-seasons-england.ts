@@ -1,0 +1,105 @@
+import type { DraftPool } from "../game-types";
+import { midfielder as m, requestedSeasonPool as pool } from "./requested-season-builders.ts";
+
+const united = {
+  beckham: m("david-beckham", "데이비드 베컴", "ENG", ["RW", "CM"]), keane: m("roy-keane", "로이 킨", "IRL", ["CM", "DM"]),
+  scholes: m("paul-scholes", "폴 스콜스", "ENG", ["CM", "AM"]), giggs: m("ryan-giggs", "라이언 긱스", "WAL", ["LW", "AM"]),
+  butt: m("nicky-butt", "니키 버트", "ENG", ["DM", "CM"]), veron: m("juan-sebastian-veron", "후안 세바스티안 베론", "ARG", ["CM", "AM"]),
+  ronaldo: m("cristiano-ronaldo", "크리스티아누 호날두", "POR", ["RW", "LW"]), carrick: m("michael-carrick", "마이클 캐릭", "ENG", ["DM", "CM"]),
+  fletcher: m("darren-fletcher", "대런 플레처", "SCO", ["CM", "DM"]), park: m("park-ji-sung", "박지성", "KOR", ["LW", "RW", "AM"]),
+  richardson: m("kieran-richardson", "키어런 리처드슨", "ENG", ["LW", "CM"]), eagles: m("chris-eagles", "크리스 이글스", "ENG", ["RW"]),
+  nani: m("nani", "나니", "POR", ["LW", "RW"]), anderson: m("anderson", "안데르송", "BRA", ["CM", "AM"]),
+  valencia: m("antonio-valencia", "안토니오 발렌시아", "ECU", ["RW"]), cleverley: m("tom-cleverley", "톰 클레벌리", "ENG"),
+  kagawa: m("shinji-kagawa", "가가와 신지", "JPN", ["AM", "CM"]), young: m("ashley-young", "애슐리 영", "ENG", ["LW", "RW"]),
+};
+
+const liverpool = {
+  gerrard: m("steven-gerrard", "스티븐 제라드", "ENG", ["CM", "AM"]), hamann: m("dietmar-hamann", "디트마어 하만", "GER", ["DM", "CM"]),
+  mcallister: m("gary-mcallister", "게리 매칼리스터", "SCO"), murphy: m("danny-murphy", "대니 머피", "ENG", ["CM", "AM"]),
+  smicer: m("vladimir-smicer", "블라디미르 슈미체르", "CZE", ["AM", "RW"]), berger: m("patrik-berger", "파트리크 베르게르", "CZE", ["LW", "AM"]),
+  xabi: m("xabi-alonso", "사비 알론소", "ESP", ["CM", "DM"]), mascherano: m("javier-mascherano", "하비에르 마스체라노", "ARG", ["DM"]),
+  kuyt: m("dirk-kuyt", "디르크 카위트", "NED", ["RW", "CF"]), benayoun: m("yossi-benayoun", "요시 베나윤", "ISR", ["AM", "RW"]),
+  riera: m("albert-riera", "알베르트 리에라", "ESP", ["LW"]), lucas: m("lucas-leiva", "루카스 레이바", "BRA", ["DM", "CM"]),
+  fabinho: m("fabinho", "파비뉴", "BRA", ["DM"]), henderson: m("jordan-henderson", "조던 헨더슨", "ENG"),
+  wijnaldum: m("georginio-wijnaldum", "조르지니오 베이날둠", "NED", ["CM", "AM"]), milner: m("james-milner", "제임스 밀너", "ENG", ["CM", "LW"]),
+  keita: m("naby-keita", "나비 케이타", "GUI"), lallana: m("adam-lallana", "애덤 랄라나", "ENG", ["AM", "CM"]),
+  thiago: m("thiago-alcantara", "티아고 알칸타라", "ESP"), elliott: m("harvey-elliott", "하비 엘리엇", "ENG", ["CM", "RW"]),
+};
+
+const arsenal = {
+  vieira: m("patrick-vieira", "파트리크 비에라", "FRA", ["CM", "DM"]), pires: m("robert-pires", "로베르 피레스", "FRA", ["LW", "AM"]),
+  ljungberg: m("fredrik-ljungberg", "프레디 융베리", "SWE", ["RW", "AM"]), edu: m("edu-gaspar", "에두", "BRA", ["CM", "DM"]),
+  parlour: m("ray-parlour", "레이 팔러", "ENG", ["CM", "RW"]), wiltord: m("sylvain-wiltord", "실뱅 윌토르", "FRA", ["RW", "ST"]),
+  fabregas: m("cesc-fabregas", "세스크 파브레가스", "ESP", ["CM", "AM"]), gilberto: m("gilberto-silva", "지우베르투 시우바", "BRA", ["DM"]),
+  hleb: m("alexander-hleb", "알렉산드르 흘레프", "BLR", ["AM", "RW"]), flamini: m("mathieu-flamini", "마티외 플라미니", "FRA", ["DM", "CM"]),
+  diaby: m("abou-diaby", "아부 디아비", "FRA"), rosicky: m("tomas-rosicky", "토마시 로시츠키", "CZE", ["AM", "CM"]),
+  walcott: m("theo-walcott", "시어 월콧", "ENG", ["RW", "ST"]), denilson: m("denilson-pereira", "데닐손", "BRA", ["CM", "DM"]),
+  ozil: m("mesut-ozil", "메수트 외질", "GER", ["AM"]), ramsey: m("aaron-ramsey", "애런 램지", "WAL", ["CM", "AM"]),
+  cazorla: m("santi-cazorla", "산티 카솔라", "ESP", ["AM", "CM"]), arteta: m("mikel-arteta", "미켈 아르테타", "ESP", ["CM", "DM"]),
+  wilshere: m("jack-wilshere", "잭 윌셔", "ENG"), gnabry: m("serge-gnabry", "세르주 그나브리", "GER", ["RW", "LW"]),
+  odegaard: m("martin-odegaard", "마르틴 외데고르", "NOR", ["AM", "CM"]), partey: m("thomas-partey", "토마스 파티", "GHA", ["DM", "CM"]),
+  xhaka: m("granit-xhaka", "그라니트 자카", "SUI", ["CM", "DM"]), saka: m("bukayo-saka", "부카요 사카", "ENG", ["RW", "LW"]),
+  martinelli: m("gabriel-martinelli", "가브리에우 마르티넬리", "BRA", ["LW"]), jorginho: m("jorginho", "조르지뉴", "ITA", ["DM", "CM"]),
+  rice: m("declan-rice", "데클런 라이스", "ENG", ["DM", "CM"]), havertz: m("kai-havertz", "카이 하베르츠", "GER", ["AM", "CF"]),
+};
+
+const chelsea = {
+  lampard: m("frank-lampard", "프랭크 램파드", "ENG", ["CM", "AM"]), makelele: m("claude-makelele", "클로드 마켈렐레", "FRA", ["DM"]),
+  essien: m("michael-essien", "마이클 에시엔", "GHA", ["CM", "DM"]), cole: m("joe-cole", "조 콜", "ENG", ["AM", "RW"]),
+  robben: m("arjen-robben", "아르연 로번", "NED", ["RW", "LW"]), duff: m("damien-duff", "데이미언 더프", "IRL", ["LW", "RW"]),
+  ballack: m("michael-ballack", "미하엘 발라크", "GER", ["CM", "AM"]), mikel: m("john-obi-mikel", "존 오비 미켈", "NGA", ["DM"]),
+  malouda: m("florent-malouda", "플로랑 말루다", "FRA", ["LW"]), deco: m("deco", "데쿠", "POR", ["AM", "CM"]),
+  ramires: m("ramires", "하미레스", "BRA"), meireles: m("raul-meireles", "하울 메이렐레스", "POR"),
+  mata: m("juan-mata", "후안 마타", "ESP", ["AM", "RW"]), kalou: m("salomon-kalou", "살로몽 칼루", "CIV", ["RW", "LW"]),
+  fabregas: m("cesc-fabregas", "세스크 파브레가스", "ESP", ["CM", "AM"]), matic: m("nemanja-matic", "네마냐 마티치", "SRB", ["DM"]),
+  hazard: m("eden-hazard", "에덴 아자르", "BEL", ["LW", "AM"]), oscar: m("oscar", "오스카", "BRA", ["AM", "CM"]),
+  willian: m("willian", "윌리안", "BRA", ["RW", "LW"]), kante: m("ngolo-kante", "은골로 캉테", "FRA", ["DM", "CM"]),
+  pedro: m("pedro-rodriguez", "페드로", "ESP", ["RW", "LW"]), moses: m("victor-moses", "빅터 모지스", "NGA", ["RW"]),
+  jorginho: m("jorginho", "조르지뉴", "ITA", ["DM", "CM"]), mount: m("mason-mount", "메이슨 마운트", "ENG", ["AM", "CM"]),
+  havertz: m("kai-havertz", "카이 하베르츠", "GER", ["AM", "CF"]), kovacic: m("mateo-kovacic", "마테오 코바치치", "CRO"),
+  ziyech: m("hakim-ziyech", "하킴 지예시", "MAR", ["AM", "RW"]),
+};
+
+const city = {
+  silva: m("david-silva", "다비드 실바", "ESP", ["AM", "CM"]), toure: m("yaya-toure", "야야 투레", "CIV", ["CM", "DM"]),
+  barry: m("gareth-barry", "개러스 배리", "ENG", ["DM", "CM"]), dejong: m("nigel-de-jong", "나이절 더용", "NED", ["DM"]),
+  milner: m("james-milner", "제임스 밀너", "ENG", ["CM", "LW"]), nasri: m("samir-nasri", "사미르 나스리", "FRA", ["AM", "LW"]),
+  fernandinho: m("fernandinho", "페르난지뉴", "BRA", ["DM", "CM"]), navas: m("jesus-navas", "헤수스 나바스", "ESP", ["RW"]),
+  garcia: m("javi-garcia", "하비 가르시아", "ESP", ["DM"]), rodwell: m("jack-rodwell", "잭 로드웰", "ENG", ["CM", "DM"]),
+  debruyne: m("kevin-de-bruyne", "케빈 더브라위너", "BEL", ["AM", "CM"]), gundogan: m("ilkay-gundogan", "일카이 귄도안", "GER", ["CM", "AM"]),
+  sane: m("leroy-sane", "르로이 자네", "GER", ["LW", "RW"]), sterling: m("raheem-sterling", "라힘 스털링", "ENG", ["LW", "RW"]),
+  bernardo: m("bernardo-silva", "베르나르두 실바", "POR", ["AM", "RW"]), foden: m("phil-foden", "필 포든", "ENG", ["AM", "LW"]),
+  mahrez: m("riyad-mahrez", "리야드 마레즈", "ALG", ["RW"]), rodri: m("rodri", "로드리", "ESP", ["DM"]),
+  grealish: m("jack-grealish", "잭 그릴리시", "ENG", ["LW", "AM"]), kovacic: m("mateo-kovacic", "마테오 코바치치", "CRO"),
+  nunes: m("matheus-nunes", "마테우스 누네스", "POR"), doku: m("jeremy-doku", "제레미 도쿠", "BEL", ["LW", "RW"]),
+};
+
+export const REQUESTED_ENGLAND_SEASON_POOLS: readonly DraftPool[] = [
+  pool("man-utd-2002-03", "맨유", [united.beckham, united.keane, united.scholes, united.giggs, united.butt, united.veron]),
+  pool("man-utd-2006-07", "맨유", [united.ronaldo, united.giggs, united.scholes, united.carrick, united.fletcher, united.park]),
+  pool("man-utd-2010-11", "맨유", [united.nani, united.giggs, united.scholes, united.carrick, united.fletcher, united.park]),
+  pool("man-utd-2012-13", "맨유", [united.carrick, united.giggs, united.scholes, united.cleverley, united.kagawa, united.young]),
+  pool("liverpool-2000-01", "리버풀", [liverpool.gerrard, liverpool.hamann, liverpool.mcallister, liverpool.murphy, liverpool.smicer, liverpool.berger]),
+  pool("liverpool-2008-09", "리버풀", [liverpool.gerrard, liverpool.xabi, liverpool.mascherano, liverpool.kuyt, liverpool.benayoun, liverpool.riera]),
+  pool("liverpool-2018-19", "리버풀", [liverpool.fabinho, liverpool.henderson, liverpool.wijnaldum, liverpool.milner, liverpool.keita, liverpool.lallana]),
+  pool("liverpool-2021-22", "리버풀", [liverpool.fabinho, liverpool.henderson, liverpool.thiago, liverpool.keita, liverpool.milner, liverpool.elliott]),
+  pool("arsenal-2001-02", "아스널", [arsenal.vieira, arsenal.pires, arsenal.ljungberg, arsenal.edu, arsenal.parlour, arsenal.wiltord]),
+  pool("arsenal-2005-06", "아스널", [arsenal.fabregas, arsenal.gilberto, arsenal.ljungberg, arsenal.hleb, arsenal.pires, arsenal.flamini]),
+  pool("arsenal-2007-08", "아스널", [arsenal.fabregas, arsenal.flamini, arsenal.hleb, arsenal.rosicky, arsenal.diaby, arsenal.gilberto]),
+  pool("arsenal-2013-14", "아스널", [arsenal.ozil, arsenal.ramsey, arsenal.cazorla, arsenal.arteta, arsenal.wilshere, arsenal.gnabry]),
+  pool("arsenal-2022-23", "아스널", [arsenal.odegaard, arsenal.partey, arsenal.xhaka, arsenal.saka, arsenal.martinelli, arsenal.jorginho]),
+  pool("arsenal-2023-24", "아스널", [arsenal.odegaard, arsenal.rice, arsenal.jorginho, arsenal.saka, arsenal.martinelli, arsenal.havertz]),
+  pool("chelsea-2005-06", "첼시", [chelsea.lampard, chelsea.makelele, chelsea.essien, chelsea.cole, chelsea.robben, chelsea.duff]),
+  pool("chelsea-2009-10", "첼시", [chelsea.lampard, chelsea.ballack, chelsea.essien, chelsea.mikel, chelsea.malouda, chelsea.deco]),
+  pool("chelsea-2011-12", "첼시", [chelsea.lampard, chelsea.ramires, chelsea.mikel, chelsea.meireles, chelsea.mata, chelsea.malouda]),
+  pool("chelsea-2014-15", "첼시", [chelsea.fabregas, chelsea.matic, chelsea.hazard, chelsea.oscar, chelsea.willian, chelsea.ramires]),
+  pool("chelsea-2016-17", "첼시", [chelsea.kante, chelsea.matic, chelsea.hazard, chelsea.pedro, chelsea.willian, chelsea.fabregas]),
+  pool("chelsea-2020-21", "첼시", [chelsea.kante, chelsea.jorginho, chelsea.mount, chelsea.havertz, chelsea.kovacic, chelsea.ziyech]),
+  pool("man-city-2011-12", "맨시티", [city.silva, city.toure, city.barry, city.dejong, city.milner, city.nasri]),
+  pool("man-city-2013-14", "맨시티", [city.toure, city.silva, city.fernandinho, city.nasri, city.navas, city.milner]),
+  pool("man-city-2017-18", "맨시티", [city.debruyne, city.silva, city.fernandinho, city.gundogan, city.sane, city.sterling]),
+  pool("man-city-2018-19", "맨시티", [city.debruyne, city.silva, city.fernandinho, city.bernardo, city.foden, city.mahrez]),
+  pool("man-city-2020-21", "맨시티", [city.debruyne, city.gundogan, city.rodri, city.fernandinho, city.bernardo, city.foden]),
+  pool("man-city-2021-22", "맨시티", [city.debruyne, city.rodri, city.gundogan, city.bernardo, city.foden, city.grealish]),
+  pool("man-city-2023-24", "맨시티", [city.debruyne, city.rodri, city.foden, city.bernardo, city.kovacic, city.doku]),
+] as const;

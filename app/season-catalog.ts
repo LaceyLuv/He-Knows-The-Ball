@@ -1,4 +1,42 @@
-import type { SeasonRegion, TeamSeason } from "./game-types";
+import type { DrawTier, SeasonRegion, TeamSeason } from "./game-types";
+
+export const ELITE_CLUB_IDS = [
+  "real-madrid",
+  "barcelona",
+  "man-utd",
+  "liverpool",
+  "milan",
+  "inter",
+  "juventus",
+  "bayern",
+] as const;
+
+export const MAJOR_CLUB_IDS = [
+  "arsenal",
+  "chelsea",
+  "man-city",
+  "tottenham",
+  "atletico",
+  "napoli",
+  "roma",
+  "dortmund",
+  "psg",
+  "marseille",
+  "ajax",
+  "benfica",
+  "porto",
+  "celtic",
+  "leverkusen",
+] as const;
+
+const ELITE_CLUB_ID_SET = new Set<string>(ELITE_CLUB_IDS);
+const MAJOR_CLUB_ID_SET = new Set<string>(MAJOR_CLUB_IDS);
+
+export const drawTierForClub = (clubId: string): DrawTier => {
+  if (ELITE_CLUB_ID_SET.has(clubId)) return "elite";
+  if (MAJOR_CLUB_ID_SET.has(clubId)) return "major";
+  return "cult";
+};
 
 type SeasonDefinition = {
   season: string;
@@ -30,6 +68,7 @@ const clubSeasons = (
   seasons: readonly SeasonDefinition[],
 ): TeamSeason[] => seasons.map((entry) => ({
   id: `${club.slug}-${entry.season}`,
+  clubId: club.slug,
   club: entry.club ?? club.club,
   shortClub: entry.shortClub ?? club.shortClub,
   season: entry.season,
@@ -37,6 +76,7 @@ const clubSeasons = (
   region: club.region,
   achievement: entry.achievement,
   core: entry.core ?? false,
+  drawTier: drawTierForClub(club.slug),
   colors: entry.colors ?? club.colors,
 }));
 
@@ -46,33 +86,61 @@ export const REQUESTED_TEAM_SEASONS: readonly TeamSeason[] = [
     [
       s("1967-68", "유러피언컵 우승"),
       s("1998-99", "트레블", true),
+      s("2002-03", "프리미어리그 우승"),
+      s("2006-07", "프리미어리그 우승"),
       s("2007-08", "리그·챔피언스리그 우승"),
+      s("2010-11", "프리미어리그 우승·챔피언스리그 준우승"),
       s("2012-13", "퍼거슨 마지막 리그 우승"),
     ],
   ),
   ...clubSeasons(
     { slug: "man-city", club: "맨체스터 시티", shortClub: "맨시티", league: "프리미어리그", region: "england", colors: ["#6CABDD", "#FFFFFF"] },
-    [s("2011-12", "극적인 첫 프리미어리그 우승"), s("2017-18", "승점 100점"), s("2022-23", "트레블", true)],
+    [
+      s("2011-12", "극적인 첫 프리미어리그 우승"),
+      s("2013-14", "프리미어리그·리그컵 우승"),
+      s("2017-18", "승점 100점"),
+      s("2018-19", "잉글랜드 국내 트레블"),
+      s("2020-21", "프리미어리그 우승·챔피언스리그 준우승"),
+      s("2021-22", "프리미어리그 우승"),
+      s("2022-23", "트레블", true),
+      s("2023-24", "프리미어리그 4연패"),
+    ],
   ),
   ...clubSeasons(
     { slug: "liverpool", club: "리버풀", shortClub: "리버풀", league: "프리미어리그", region: "england", colors: ["#C8102E", "#F6EB61"] },
     [
       s("1976-77", "첫 유러피언컵 우승"),
       s("1983-84", "리그·유러피언컵·리그컵 우승"),
+      s("2000-01", "리그컵·FA컵·UEFA컵 우승"),
       s("2004-05", "이스탄불 챔피언스리그 우승", true),
+      s("2008-09", "프리미어리그 준우승"),
+      s("2018-19", "챔피언스리그 우승"),
       s("2019-20", "프리미어리그 우승"),
+      s("2021-22", "FA컵·리그컵 우승"),
     ],
   ),
   ...clubSeasons(
     { slug: "arsenal", club: "아스널", shortClub: "아스널", league: "프리미어리그", region: "england", colors: ["#DB0007", "#FFFFFF"] },
-    [s("1997-98", "국내 더블"), s("2001-02", "국내 더블"), s("2003-04", "무패 리그 우승", true)],
+    [
+      s("1997-98", "국내 더블"),
+      s("2001-02", "국내 더블"),
+      s("2003-04", "무패 리그 우승", true),
+      s("2005-06", "챔피언스리그 준우승"),
+      s("2007-08", "프리미어리그 우승 경쟁"),
+      s("2013-14", "FA컵 우승"),
+      s("2022-23", "프리미어리그 준우승"),
+      s("2023-24", "프리미어리그 준우승"),
+    ],
   ),
   ...clubSeasons(
     { slug: "chelsea", club: "첼시", shortClub: "첼시", league: "프리미어리그", region: "england", colors: ["#034694", "#FFFFFF"] },
     [
       s("2004-05", "최소 실점 리그 우승", true),
+      s("2005-06", "프리미어리그 2연패"),
       s("2009-10", "국내 더블"),
       s("2011-12", "첫 챔피언스리그 우승"),
+      s("2014-15", "프리미어리그·리그컵 우승"),
+      s("2016-17", "프리미어리그 우승"),
       s("2020-21", "챔피언스리그 우승"),
     ],
   ),
@@ -120,17 +188,36 @@ export const REQUESTED_TEAM_SEASONS: readonly TeamSeason[] = [
     [
       s("1955-56", "초대 유러피언컵 우승"),
       s("2001-02", "지단 발리 챔피언스리그 우승"),
+      s("2011-12", "승점 100점 라리가 우승"),
+      s("2013-14", "라 데시마·코파 델 레이 우승"),
       s("2016-17", "라리가·챔피언스리그 우승", true),
+      s("2021-22", "라리가·챔피언스리그 우승"),
       s("2023-24", "라리가·챔피언스리그 우승"),
     ],
   ),
   ...clubSeasons(
     { slug: "barcelona", club: "FC 바르셀로나", shortClub: "바르셀로나", league: "라리가", region: "spain", colors: ["#A50044", "#004D98"] },
-    [s("1991-92", "첫 유러피언컵 우승"), s("2008-09", "트레블", true), s("2010-11", "라리가·챔피언스리그 우승"), s("2014-15", "트레블")],
+    [
+      s("1991-92", "첫 유러피언컵 우승"),
+      s("2005-06", "라리가·챔피언스리그 우승"),
+      s("2008-09", "트레블", true),
+      s("2010-11", "라리가·챔피언스리그 우승"),
+      s("2014-15", "트레블"),
+      s("2018-19", "라리가 우승"),
+      s("2022-23", "라리가 우승"),
+    ],
   ),
   ...clubSeasons(
     { slug: "atletico", club: "아틀레티코 마드리드", shortClub: "아틀레티코", league: "라리가", region: "spain", colors: ["#CB3524", "#272E61"] },
-    [s("1995-96", "국내 더블"), s("2013-14", "라리가 우승·챔피언스리그 준우승", true), s("2017-18", "유로파리그 우승"), s("2020-21", "라리가 우승")],
+    [
+      s("1995-96", "국내 더블"),
+      s("2009-10", "유로파리그 우승"),
+      s("2011-12", "유로파리그 우승"),
+      s("2013-14", "라리가 우승·챔피언스리그 준우승", true),
+      s("2015-16", "챔피언스리그 준우승"),
+      s("2017-18", "유로파리그 우승"),
+      s("2020-21", "라리가 우승"),
+    ],
   ),
   ...clubSeasons(
     { slug: "valencia", club: "발렌시아", shortClub: "발렌시아", league: "라리가", region: "spain", colors: ["#F9A01B", "#000000"] },
@@ -159,15 +246,38 @@ export const REQUESTED_TEAM_SEASONS: readonly TeamSeason[] = [
 
   ...clubSeasons(
     { slug: "milan", club: "AC 밀란", shortClub: "밀란", league: "세리에 A", region: "italy", colors: ["#FB090B", "#111111"] },
-    [s("1988-89", "유러피언컵 우승"), s("1991-92", "세리에 A 무패 우승"), s("1993-94", "세리에 A·챔피언스리그 우승", true), s("2006-07", "챔피언스리그 우승")],
+    [
+      s("1988-89", "유러피언컵 우승"),
+      s("1991-92", "세리에 A 무패 우승"),
+      s("1993-94", "세리에 A·챔피언스리그 우승", true),
+      s("2003-04", "세리에 A 우승"),
+      s("2006-07", "챔피언스리그 우승"),
+      s("2010-11", "세리에 A 우승"),
+      s("2021-22", "세리에 A 우승"),
+    ],
   ),
   ...clubSeasons(
     { slug: "inter", club: "인터 밀란", shortClub: "인테르", league: "세리에 A", region: "italy", colors: ["#00529F", "#000000"] },
-    [s("1964-65", "세리에 A·유러피언컵 우승"), s("1988-89", "기록적인 세리에 A 우승"), s("2009-10", "트레블", true), s("2023-24", "세리에 A 우승")],
+    [
+      s("1964-65", "세리에 A·유러피언컵 우승"),
+      s("1988-89", "기록적인 세리에 A 우승"),
+      s("2006-07", "세리에 A 우승"),
+      s("2009-10", "트레블", true),
+      s("2020-21", "세리에 A 우승"),
+      s("2022-23", "코파 이탈리아 우승·챔피언스리그 준우승"),
+      s("2023-24", "세리에 A 우승"),
+    ],
   ),
   ...clubSeasons(
     { slug: "juventus", club: "유벤투스", shortClub: "유벤투스", league: "세리에 A", region: "italy", colors: ["#111111", "#FFFFFF"] },
-    [s("1984-85", "첫 유러피언컵 우승"), s("1995-96", "챔피언스리그 우승", true), s("2014-15", "국내 더블·챔피언스리그 준우승"), s("2016-17", "국내 더블·챔피언스리그 준우승")],
+    [
+      s("1984-85", "첫 유러피언컵 우승"),
+      s("1995-96", "챔피언스리그 우승", true),
+      s("2002-03", "세리에 A 우승·챔피언스리그 준우승"),
+      s("2014-15", "국내 더블·챔피언스리그 준우승"),
+      s("2016-17", "국내 더블·챔피언스리그 준우승"),
+      s("2017-18", "세리에 A·코파 이탈리아 우승"),
+    ],
   ),
   ...clubSeasons(
     { slug: "napoli", club: "나폴리", shortClub: "나폴리", league: "세리에 A", region: "italy", colors: ["#12A0D7", "#FFFFFF"] },
@@ -196,11 +306,27 @@ export const REQUESTED_TEAM_SEASONS: readonly TeamSeason[] = [
 
   ...clubSeasons(
     { slug: "bayern", club: "바이에른 뮌헨", shortClub: "바이에른", league: "분데스리가", region: "germany", colors: ["#DC052D", "#FFFFFF"] },
-    [s("1973-74", "유러피언컵·분데스리가 우승"), s("2012-13", "트레블", true), s("2019-20", "전승 챔피언스리그·트레블")],
+    [
+      s("1973-74", "유러피언컵·분데스리가 우승"),
+      s("2000-01", "챔피언스리그·분데스리가 우승"),
+      s("2012-13", "트레블", true),
+      s("2015-16", "분데스리가·DFB포칼 우승"),
+      s("2019-20", "전승 챔피언스리그·트레블"),
+      s("2020-21", "분데스리가·클럽 월드컵 우승"),
+      s("2022-23", "분데스리가 우승"),
+    ],
   ),
   ...clubSeasons(
     { slug: "dortmund", club: "보루시아 도르트문트", shortClub: "도르트문트", league: "분데스리가", region: "germany", colors: ["#FDE100", "#000000"] },
-    [s("1996-97", "챔피언스리그 우승", true), s("2001-02", "분데스리가 우승·UEFA컵 준우승"), s("2011-12", "국내 더블"), s("2012-13", "챔피언스리그 준우승")],
+    [
+      s("1996-97", "챔피언스리그 우승", true),
+      s("2001-02", "분데스리가 우승·UEFA컵 준우승"),
+      s("2010-11", "분데스리가 우승"),
+      s("2011-12", "국내 더블"),
+      s("2012-13", "챔피언스리그 준우승"),
+      s("2015-16", "분데스리가 준우승"),
+      s("2023-24", "챔피언스리그 준우승"),
+    ],
   ),
   ...clubSeasons(
     { slug: "leverkusen", club: "바이어 레버쿠젠", shortClub: "레버쿠젠", league: "분데스리가", region: "germany", colors: ["#E32221", "#000000"] },
@@ -229,7 +355,16 @@ export const REQUESTED_TEAM_SEASONS: readonly TeamSeason[] = [
 
   ...clubSeasons(
     { slug: "psg", club: "파리 생제르맹", shortClub: "PSG", league: "리그 1", region: "france", colors: ["#004170", "#DA291C"] },
-    [s("1995-96", "컵위너스컵 우승"), s("2019-20", "국내 4관왕·챔피언스리그 준우승"), s("2024-25", "구단 최초 챔피언스리그 우승·트레블", true)],
+    [
+      s("1995-96", "컵위너스컵 우승"),
+      s("2012-13", "리그 1 우승"),
+      s("2015-16", "프랑스 국내 4관왕"),
+      s("2017-18", "프랑스 국내 트레블"),
+      s("2019-20", "국내 4관왕·챔피언스리그 준우승"),
+      s("2021-22", "리그 1 우승"),
+      s("2023-24", "국내 트레블·챔피언스리그 4강"),
+      s("2024-25", "구단 최초 챔피언스리그 우승·트레블", true),
+    ],
   ),
   ...clubSeasons(
     { slug: "marseille", club: "올랭피크 마르세유", shortClub: "마르세유", league: "리그 1", region: "france", colors: ["#2FAEE0", "#FFFFFF"] },
@@ -254,7 +389,13 @@ export const REQUESTED_TEAM_SEASONS: readonly TeamSeason[] = [
 
   ...clubSeasons(
     { slug: "ajax", club: "아약스", shortClub: "아약스", league: "에레디비시", region: "netherlands-portugal", colors: ["#D2122E", "#FFFFFF"] },
-    [s("1971-72", "리그·컵·유러피언컵 트레블", true), s("1994-95", "무패 리그·챔피언스리그 우승"), s("2018-19", "국내 더블·챔피언스리그 4강")],
+    [
+      s("1971-72", "리그·컵·유러피언컵 트레블", true),
+      s("1994-95", "무패 리그·챔피언스리그 우승"),
+      s("2016-17", "유로파리그 준우승"),
+      s("2018-19", "국내 더블·챔피언스리그 4강"),
+      s("2021-22", "에레디비시 우승"),
+    ],
   ),
   ...clubSeasons(
     { slug: "psv", club: "PSV 에인트호번", shortClub: "PSV", league: "에레디비시", region: "netherlands-portugal", colors: ["#ED1C24", "#FFFFFF"] },

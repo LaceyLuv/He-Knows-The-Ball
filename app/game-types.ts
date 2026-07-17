@@ -1,4 +1,5 @@
 export type PositionGroup = "GK" | "DEF" | "MID" | "FWD";
+export type DrawTier = "elite" | "major" | "cult";
 export type ImportanceTier = 1 | 2 | 3 | 4;
 export type PlayerPosition =
   | "GK"
@@ -33,6 +34,7 @@ export interface DraftSlot {
 
 export interface TeamSeason {
   id: string;
+  clubId: string;
   club: string;
   shortClub: string;
   season: string;
@@ -40,6 +42,7 @@ export interface TeamSeason {
   region: SeasonRegion;
   achievement: string;
   core: boolean;
+  drawTier: DrawTier;
   colors: readonly [primary: string, secondary: string];
 }
 
@@ -74,6 +77,9 @@ export interface DraftPool {
 export interface DraftRound {
   roundNumber: number;
   slot: DraftSlot;
+  clubId: string | null;
+  drawTier: DrawTier | null;
+  teamSeasonId: string | null;
   poolId: string;
   poolLabel: string;
   candidates: CandidateFour;
@@ -85,12 +91,13 @@ export interface SelectedDraftPlayer extends DraftCandidate {
 }
 
 export interface FreeDraftState {
-  version: 2;
+  version: 3;
   seed: string;
   slotOrder: readonly string[];
   slotIndex: number;
   selectedPlayers: readonly SelectedDraftPlayer[];
   selectedPlayerIds: readonly string[];
+  usedClubIds: readonly string[];
   usedPoolIds: readonly string[];
   discardedPoolIds: readonly string[];
   rerollsUsed: number;
