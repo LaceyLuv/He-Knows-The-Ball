@@ -707,6 +707,50 @@ input:focus-visible {
   text-underline-offset: 3px;
 }
 
+a.text-button {
+  display: inline-flex;
+  align-items: center;
+}
+
+.invalid-result-page {
+  display: grid;
+  min-height: 100dvh;
+  padding: 32px;
+  background: #07130f;
+  color: #f3f6ee;
+  align-content: center;
+  justify-items: center;
+  gap: 14px;
+  text-align: center;
+}
+
+.invalid-result-page > p {
+  margin: 0;
+  color: #c9ff3d;
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 0.15em;
+}
+
+.invalid-result-page > h1,
+.invalid-result-page > span {
+  margin: 0;
+}
+
+.invalid-result-page > span {
+  color: rgba(243, 246, 238, 0.58);
+}
+
+.invalid-result-page > a {
+  margin-top: 10px;
+  padding: 13px 18px;
+  border-radius: 11px;
+  background: #c9ff3d;
+  color: #102016;
+  font-weight: 900;
+  text-decoration: none;
+}
+
 .round-heading {
   margin-bottom: 18px;
 }
@@ -1851,6 +1895,68 @@ input:focus-visible {
   color: var(--muted);
   font-size: 13px;
   line-height: 1.75;
+}
+
+.pitch-footer-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.resume-card {
+  display: grid;
+  width: min(100%, 390px);
+  margin-top: 22px;
+  padding: 15px 16px;
+  border: 1px solid rgba(201, 255, 61, 0.24);
+  border-radius: 15px;
+  background: rgba(5, 17, 12, 0.72);
+  box-shadow: 0 14px 38px rgba(0, 0, 0, 0.22);
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 4px 12px;
+  text-align: left;
+}
+
+.resume-card > span,
+.resume-card > small {
+  color: rgba(243, 246, 238, 0.5);
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+
+.resume-card > strong {
+  color: var(--paper);
+  font-size: 15px;
+}
+
+.resume-card > button {
+  min-height: 38px;
+  padding: 0 14px;
+  border: 1px solid rgba(201, 255, 61, 0.45);
+  border-radius: 10px;
+  background: rgba(201, 255, 61, 0.1);
+  color: var(--lime);
+  cursor: pointer;
+  font-size: 11px;
+  font-weight: 900;
+  grid-column: 2;
+  grid-row: 1 / span 2;
+}
+
+.resume-card + .start-button {
+  margin-top: 15px;
+}
+
+.challenge-card > strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.challenge-card + .resume-card {
+  margin-top: 9px;
 }
 
 .start-button,

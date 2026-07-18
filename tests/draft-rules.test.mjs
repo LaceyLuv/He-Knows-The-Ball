@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 import test from "node:test";
 
 const gameDataUrl = new URL("../app/game-data.ts", import.meta.url);
-const pageUrl = new URL("../app/page.tsx", import.meta.url);
+const pageUrl = new URL("../components/draft/DraftBoard.tsx", import.meta.url);
 
 const [gameDataSource, pageSource] = await Promise.all([
   readFile(gameDataUrl, "utf8"),
@@ -155,5 +155,10 @@ test("selected players can swap their assigned formation slots", () => {
   );
   assert.match(body, /isGoalkeeperSlot\s*\(/, "the state helper must enforce the GK lock");
   assert.match(pageSource, /slot\.group\s*!==\s*["']GK["']/, "the UI must not enable GK dragging");
+  assert.match(
+    pageSource,
+    /flowPhase\s*===\s*["']choosing["']/,
+    "the UI must enable safe in-progress lineup editing during candidate choice",
+  );
   assert.match(pageSource, /골키퍼는 GK 슬롯에 고정됩니다/);
 });

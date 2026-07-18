@@ -182,3 +182,46 @@ test("completed squads freely swap outfield slots while the goalkeeper stays fix
     "lb",
   );
 });
+
+test("an in-progress draft can swap two already-filled outfield slots", () => {
+  let draft = createFreeDraft("in-progress-swap-rule");
+  while (
+    draft.selectedPlayers.filter((player) => player.slotId !== "gk").length < 2
+  ) {
+    draft = selectDraftPlayer(draft, draft.currentRound.candidates[0].playerId);
+  }
+
+  assert.equal(draft.completed, false);
+  const [sourcePlayer, targetPlayer] = draft.selectedPlayers.filter(
+    (player) => player.slotId !== "gk",
+  );
+  const currentRoundBefore = draft.currentRound;
+  const selectedPlayerIdsBefore = [...draft.selectedPlayerIds];
+  const slotIndexBefore = draft.slotIndex;
+
+  const swapped = swapDraftPlayerSlots(
+    draft,
+    sourcePlayer.slotId,
+    targetPlayer.slotId,
+  );
+
+  assert.equal(swapped.completed, false);
+  assert.strictEqual(swapped.currentRound, currentRoundBefore);
+  assert.equal(swapped.slotIndex, slotIndexBefore);
+  assert.deepEqual(swapped.selectedPlayerIds, selectedPlayerIdsBefore);
+  assert.equal(
+    swapped.selectedPlayers.find((player) => player.playerId === sourcePlayer.playerId)?.slotId,
+    targetPlayer.slotId,
+  );
+  assert.equal(
+    swapped.selectedPlayers.find((player) => player.playerId === targetPlayer.playerId)?.slotId,
+    sourcePlayer.slotId,
+  );
+
+  const nextPlayerId = currentRoundBefore.candidates[0].playerId;
+  assert.deepEqual(
+    selectDraftPlayer(swapped, nextPlayerId).currentRound,
+    selectDraftPlayer(draft, nextPlayerId).currentRound,
+    "lineup swaps must not change the next deterministic draw",
+  );
+});
